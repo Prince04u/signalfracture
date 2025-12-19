@@ -1,0 +1,83 @@
+// SIGNALFRACTURE Example Scenario: Social Media Communication
+// Shows how information spreads and distorts in social networks
+
+scenario SocialMediaSpread {
+  emitters: {
+    influencer {
+      expressiveness: 0.95
+      bias_sensitivity: 0.1
+      contextual_awareness: 0.9
+      intent_clarity: 0.95
+    }
+
+    regular_user {
+      expressiveness: 0.6
+      bias_sensitivity: 0.3
+      contextual_awareness: 0.6
+      intent_clarity: 0.75
+    }
+
+    provocateur {
+      expressiveness: 0.7
+      bias_sensitivity: 0.7
+      contextual_awareness: 0.4
+      intent_clarity: 0.5
+    }
+  }
+
+  receivers: {
+    engaged_follower {
+      openness: 0.9
+      bias_sensitivity: 0.2
+      interpretation_depth: 0.85
+      trust_threshold: 0.7
+    }
+
+    skeptical_viewer {
+      openness: 0.5
+      bias_sensitivity: 0.4
+      interpretation_depth: 0.9
+      trust_threshold: 0.8
+    }
+
+    casual_browser {
+      openness: 0.6
+      bias_sensitivity: 0.3
+      interpretation_depth: 0.5
+      trust_threshold: 0.5
+    }
+
+    algorithm_filter {
+      openness: 0.3
+      bias_sensitivity: 0.8
+      interpretation_depth: 0.9
+      trust_threshold: 0.9
+    }
+  }
+
+  signals: {
+    viral_post {
+      emitter: influencer
+      intent: 0.9
+      ambiguity: 0.05
+      compression: 0.1
+      distortion: 0.03
+    }
+
+    user_comment {
+      emitter: regular_user
+      intent: 0.7
+      ambiguity: 0.2
+      compression: 0.15
+      distortion: 0.1
+    }
+
+    controversial_opinion {
+      emitter: provocateur
+      intent: 0.6
+      ambiguity: 0.4
+      compression: 0.05
+      distortion: 0.25
+    }
+  }
+}

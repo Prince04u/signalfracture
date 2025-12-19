@@ -1,0 +1,127 @@
+// SIGNALFRACTURE Example Scenario: Corporate Communication Breakdown
+// Demonstrates how organizational communication degrades through hierarchy
+
+scenario CorporateCommunication {
+  emitters: {
+    ceo {
+      expressiveness: 0.9
+      bias_sensitivity: 0.1
+      contextual_awareness: 0.95
+      intent_clarity: 0.95
+    }
+
+    vp_executive {
+      expressiveness: 0.8
+      bias_sensitivity: 0.2
+      contextual_awareness: 0.8
+      intent_clarity: 0.85
+    }
+
+    director {
+      expressiveness: 0.7
+      bias_sensitivity: 0.3
+      contextual_awareness: 0.7
+      intent_clarity: 0.8
+    }
+
+    manager {
+      expressiveness: 0.6
+      bias_sensitivity: 0.4
+      contextual_awareness: 0.6
+      intent_clarity: 0.7
+    }
+
+    team_lead {
+      expressiveness: 0.5
+      bias_sensitivity: 0.5
+      contextual_awareness: 0.5
+      intent_clarity: 0.6
+    }
+  }
+
+  receivers: {
+    board_member {
+      openness: 0.9
+      bias_sensitivity: 0.1
+      interpretation_depth: 0.95
+      trust_threshold: 0.8
+    }
+
+    senior_leader {
+      openness: 0.8
+      bias_sensitivity: 0.2
+      interpretation_depth: 0.85
+      trust_threshold: 0.75
+    }
+
+    middle_manager {
+      openness: 0.7
+      bias_sensitivity: 0.3
+      interpretation_depth: 0.75
+      trust_threshold: 0.7
+    }
+
+    supervisor {
+      openness: 0.6
+      bias_sensitivity: 0.4
+      interpretation_depth: 0.65
+      trust_threshold: 0.65
+    }
+
+    employee {
+      openness: 0.5
+      bias_sensitivity: 0.5
+      interpretation_depth: 0.55
+      trust_threshold: 0.6
+    }
+
+    contractor {
+      openness: 0.4
+      bias_sensitivity: 0.6
+      interpretation_depth: 0.45
+      trust_threshold: 0.55
+    }
+  }
+
+  signals: {
+    strategic_vision {
+      emitter: ceo
+      intent: 0.95
+      ambiguity: 0.02
+      compression: 0.05
+      distortion: 0.01
+    }
+
+    quarterly_goals {
+      emitter: vp_executive
+      intent: 0.9
+      ambiguity: 0.05
+      compression: 0.08
+      distortion: 0.03
+    }
+
+    department_plan {
+      emitter: director
+      intent: 0.85
+      ambiguity: 0.08
+      compression: 0.12
+      distortion: 0.05
+    }
+
+    team_objectives {
+      emitter: manager
+      intent: 0.8
+      ambiguity: 0.12
+      compression: 0.15
+      distortion: 0.08
+    }
+
+    daily_standup {
+      emitter: team_lead
+      intent: 0.7
+      ambiguity: 0.2
+      compression: 0.2
+      distortion: 0.15
+    }
+  }
+}

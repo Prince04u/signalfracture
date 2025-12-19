@@ -1,0 +1,32 @@
+// SIGNALFRACTURE Example Scenario: Basic Communication
+// Demonstrates fundamental signal emission and reception
+
+scenario BasicCommunication {
+  emitters: {
+    sender {
+      expressiveness: 0.8
+      bias_sensitivity: 0.2
+      contextual_awareness: 0.7
+      intent_clarity: 0.9
+    }
+  }
+
+  receivers: {
+    receiver {
+      openness: 0.7
+      bias_sensitivity: 0.3
+      interpretation_depth: 0.8
+      trust_threshold: 0.6
+    }
+  }
+
+  signals: {
+    message {
+      emitter: sender
+      intent: 0.85
+      ambiguity: 0.1
+      compression: 0.05
+      distortion: 0.02
+    }
+  }
+}

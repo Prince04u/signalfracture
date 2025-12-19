@@ -1,0 +1,188 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "SIGNALFRACTURE Monitoring Dashboard",
+    "tags": ["signalfracture", "monitoring"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "System Overview",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "up{job=\"signalfracture-backend\"}",
+            "legendFormat": "Backend Status"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "text": "DOWN",
+                    "color": "red"
+                  },
+                  "1": {
+                    "text": "UP",
+                    "color": "green"
+                  }
+                },
+                "type": "value"
+              }
+            ]
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": 2,
+        "title": "Active Simulations",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "signalfracture_simulations_active",
+            "legendFormat": "Active Simulations"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 0
+        }
+      },
+      {
+        "id": 3,
+        "title": "Misalignment Index Over Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "signalfracture_misalignment_index",
+            "legendFormat": "Misalignment Index"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 8
+        }
+      },
+      {
+        "id": 4,
+        "title": "Semantic Entropy",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "signalfracture_semantic_entropy",
+            "legendFormat": "Semantic Entropy"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 16
+        }
+      },
+      {
+        "id": 5,
+        "title": "Fracture Depth",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "signalfracture_fracture_depth",
+            "legendFormat": "Fracture Depth"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 16
+        }
+      },
+      {
+        "id": 6,
+        "title": "Event Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(signalfracture_events_total[5m])",
+            "legendFormat": "Events per Second"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 24
+        }
+      },
+      {
+        "id": 7,
+        "title": "Database Performance",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "pg_stat_database_tup_inserted{datname=\"signalfracture\"}",
+            "legendFormat": "Inserts"
+          },
+          {
+            "expr": "pg_stat_database_tup_updated{datname=\"signalfracture\"}",
+            "legendFormat": "Updates"
+          },
+          {
+            "expr": "pg_stat_database_tup_deleted{datname=\"signalfracture\"}",
+            "legendFormat": "Deletes"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 32
+        }
+      },
+      {
+        "id": 8,
+        "title": "Cache Hit Rate",
+        "type": "gauge",
+        "targets": [
+          {
+            "expr": "redis_keyspace_hits_total / (redis_keyspace_hits_total + redis_keyspace_misses_total) * 100",
+            "legendFormat": "Cache Hit Rate %"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 32
+        }
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timepicker": {},
+    "templating": {
+      "list": []
+    },
+    "annotations": {
+      "list": []
+    },
+    "refresh": "5s",
+    "schemaVersion": 27,
+    "version": 0,
+    "links": []
+  }
+}

@@ -1,0 +1,94 @@
+# SIGNALFRACTURE Backend Dockerfile
+# Ultra-high complexity container with all dependencies and optimizations
+
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    git \
+    libpq-dev \
+    libffi-dev \
+    libssl-dev \
+    libxml2-dev \
+    libxslt-dev \
+    libyaml-dev \
+    postgresql-client \
+    redis-server \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create application user
+RUN groupadd -r signalfracture && useradd -r -g signalfracture signalfracture
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements first for better caching
+COPY backend/requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Install additional ML/AI dependencies
+RUN pip install --no-cache-dir \
+    numpy \
+    scipy \
+    scikit-learn \
+    pandas \
+    matplotlib \
+    seaborn \
+    plotly \
+    networkx \
+    nltk \
+    spacy \
+    transformers \
+    torch \
+    torchvision \
+    tensorflow \
+    prometheus_client \
+    structlog \
+    alembic \
+    asyncpg \
+    redis \
+    fastapi \
+    uvicorn[standard] \
+    sqlalchemy \
+    pydantic \
+    aiofiles \
+    python-multipart \
+    email-validator
+
+# Download spaCy language model
+RUN python -m spacy download en_core_web_sm
+
+# Copy application code
+COPY backend/ .
+
+# Create necessary directories
+RUN mkdir -p /app/uploads /app/backups /app/logs && \
+    chown -R signalfracture:signalfracture /app
+
+# Set permissions
+RUN chmod +x /app/start.sh 2>/dev/null || true
+
+# Switch to non-root user
+USER signalfracture
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
+
+# Expose port
+EXPOSE 8000
+
+# Default command
+CMD ["uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

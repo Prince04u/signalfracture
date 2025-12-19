@@ -1,0 +1,159 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: signalfracture_postgres
+    environment:
+      POSTGRES_DB: signalfracture
+      POSTGRES_USER: signalfracture
+      POSTGRES_PASSWORD: signalfracture_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U signalfracture"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis for caching and session management
+  redis:
+    image: redis:7-alpine
+    container_name: signalfracture_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+  # Backend API Server
+  backend:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.backend
+    container_name: signalfracture_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://signalfracture:signalfracture_dev@postgres/signalfracture
+      - REDIS_URL=redis://redis:6379
+      - ENVIRONMENT=development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ../backend:/app/backend
+    command: uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
+
+  # DSL Compiler Service
+  dsl-compiler:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.dsl
+    container_name: signalfracture_dsl
+    ports:
+      - "3001:3001"
+    volumes:
+      - ../dsl:/app/dsl
+    command: node dist/cli.js serve --port 3001
+
+  # Frontend Development Server
+  frontend:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.frontend
+    container_name: signalfracture_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+      - REACT_APP_DSL_URL=http://localhost:3001
+    volumes:
+      - ../frontend:/app/frontend
+      - /app/frontend/node_modules
+    depends_on:
+      - backend
+      - dsl-compiler
+    command: npm start
+
+  # Simulation Runner Service
+  simulation-runner:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.backend
+    container_name: signalfracture_simulation
+    environment:
+      - DATABASE_URL=postgresql://signalfracture:signalfracture_dev@postgres/signalfracture
+      - REDIS_URL=redis://redis:6379
+      - ENVIRONMENT=simulation
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ../backend:/app/backend
+    command: python -m backend.simulation.runner
+
+  # Analytics Processor
+  analytics-processor:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.backend
+    container_name: signalfracture_analytics
+    environment:
+      - DATABASE_URL=postgresql://signalfracture:signalfracture_dev@postgres/signalfracture
+      - REDIS_URL=redis://redis:6379
+      - ENVIRONMENT=analytics
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ../backend:/app/backend
+    command: python -m backend.analytics.processor
+
+  # Monitoring and Metrics
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: signalfracture_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: signalfracture_grafana
+    ports:
+      - "3002:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=signalfracture
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  default:
+    name: signalfracture_network
